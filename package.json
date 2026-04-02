@@ -1,0 +1,24 @@
+{
+  "name": "deckers-catalog-webdav-tool",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "ensure-data-dirs": "node scripts/ensure-data-dirs.cjs"
+  },
+  "dependencies": {
+    "adm-zip": "^0.5.17",
+    "archiver": "^7.0.1",
+    "cloudinary": "^2.9.0",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.0",
+    "fast-xml-parser": "^4.5.0",
+    "sax": "^1.6.0",
+    "sfcc-ci": "^2.13.0",
+    "webdav": "^5.7.1"
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "$comment": "When `brands` is non-empty, the UI scopes download, index, search, export, full zip, upload, and Cloudinary to the selected brand. Each brand references `webdavProfileKey` (realm credentials) and optional WebDAV path overrides. Local data: data/catalog/<catalogFolder or brandKey>/ and data/index/<brandKey>.json. Omit `brands` or use {} to keep legacy profile-only mode.",
+  "profiles": {
+    "staging-emea": {
+      "label": "Staging — EMEA realm",
+      "role": "staging",
+      "webdavBaseUrlEnv": "WEBDAV_STAGING_EMEA_URL",
+      "remoteDir": "/",
+      "masterCatalogArchiveDir": "/on/demandware.servlet/webdav/Sites/Impex/src/masterCatalog/Archive",
+      "usernameEnv": "WEBDAV_STAGING_USER",
+      "passwordEnv": "WEBDAV_STAGING_EMEA_PASS"
+    },
+    "staging-na02": {
+      "label": "Staging — NA02 realm",
+      "role": "staging",
+      "webdavBaseUrlEnv": "WEBDAV_STAGING_NA02_URL",
+      "usernameEnv": "WEBDAV_STAGING_USER",
+      "passwordEnv": "WEBDAV_STAGING_NA02_PASS"
+    },
+    "staging-jp": {
+      "label": "Staging — JP realm",
+      "role": "staging",
+      "webdavBaseUrlEnv": "WEBDAV_STAGING_JP_URL",
+      "usernameEnv": "WEBDAV_STAGING_USER",
+      "passwordEnv": "WEBDAV_STAGING_JP_PASS"
+    },
+    "sandbox-dev": {
+      "label": "Dev sandbox — Impex import",
+      "role": "sandbox",
+      "webdavBaseUrlEnv": "WEBDAV_SANDBOX_URL",
+      "usernameEnv": "WEBDAV_SANDBOX_USER",
+      "passwordEnv": "WEBDAV_SANDBOX_PASS",
+      "businessManagerImportUrl": "https://YOUR-INSTANCE.dx.commercecloud.salesforce.com/on/demandware.store/Sites-Site/default/ViewApplication-DisplayImportExport",
+      "sfccCi": {
+        "clientIdEnv": "SFCC_OCAPI_CLIENT_ID",
+        "clientSecretEnv": "SFCC_OCAPI_CLIENT_SECRET",
+        "instanceHostEnv": "SFCC_SANDBOX_HOST",
+        "importJobId": "",
+        "importFileParameterName": "ImportFile",
+        "importJobBody": null
+      }
+    }
+  },
+  "downloadProfileKey": "staging-emea",
+  "localCatalogDir": "data/catalog",
+  "brands": {
+    "ugg": {
+      "label": "UGG",
+      "webdavProfileKey": "staging-na02",
+      "cloudinaryProfileKey": "ugg",
+      "defaultTargetCatalogId": "import-subset",
+      "remoteDir": "/on/demandware.servlet/webdav/Sites/Impex/src/catalogexport",
+      "masterCatalogArchiveDir": "/on/demandware.servlet/webdav/Sites/Impex/src/masterCatalog/Archive"
+    },
+    "hoka": {
+      "label": "HOKA",
+      "webdavProfileKey": "staging-na02",
+      "cloudinaryProfileKey": "hoka",
+      "defaultTargetCatalogId": "import-subset",
+      "remoteDir": "/on/demandware.servlet/webdav/Sites/Impex/src/catalogexport",
+      "masterCatalogArchiveDir": "/on/demandware.servlet/webdav/Sites/Impex/src/masterCatalog/Archive"
+    }
+  },
+  "defaultBrandKey": "ugg",
+  "defaultCloudinaryProfileKey": "ugg",
+  "cloudinaryProfiles": {
+    "ugg": {
+      "label": "UGG",
+      "cloudNameEnv": "CLD_UGG_CLOUD_NAME",
+      "apiKeyEnv": "CLD_UGG_API_KEY",
+      "apiSecretEnv": "CLD_UGG_API_SECRET"
+    },
+    "tevaus": {
+      "label": "Teva US",
+      "cloudNameEnv": "CLD_TEVAUS_CLOUD_NAME",
+      "apiKeyEnv": "CLD_TEVAUS_API_KEY",
+      "apiSecretEnv": "CLD_TEVAUS_API_SECRET"
+    },
+    "hoka": {
+      "label": "HOKA",
+      "cloudNameEnv": "CLD_HOKA_CLOUD_NAME",
+      "apiKeyEnv": "CLD_HOKA_API_KEY",
+      "apiSecretEnv": "CLD_HOKA_API_SECRET"
+    },
+    "testdeckers": {
+      "label": "Test Deckers",
+      "cloudNameEnv": "CLD_TESTDECKERS_CLOUD_NAME",
+      "apiKeyEnv": "CLD_TESTDECKERS_API_KEY",
+      "apiSecretEnv": "CLD_TESTDECKERS_API_SECRET"
+    }
+  }
+}

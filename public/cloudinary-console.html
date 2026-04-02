@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Cloudinary console</title>
+    <link rel="stylesheet" href="styles.css" />
+    <style>
+        body.console-page {
+            max-width: min(96rem, 100%);
+        }
+        .console-toolbar label {
+            margin: 0.35rem 0;
+        }
+        .console-toolbar input[type="text"],
+        .console-toolbar input[type="search"],
+        .console-toolbar input[type="number"],
+        .console-toolbar select {
+            width: 100%;
+            max-width: 42rem;
+            margin-left: 0;
+            margin-top: 0.2rem;
+            display: block;
+        }
+        .console-toolbar textarea.expression-field {
+            width: 100%;
+            max-width: 42rem;
+            min-height: 2.5rem;
+            margin-top: 0.2rem;
+            font-family: ui-monospace, monospace;
+            font-size: 0.85rem;
+        }
+        .regex-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.75rem 1rem;
+        }
+        .regex-row label.inline {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            margin: 0;
+        }
+        #resultsWrap {
+            overflow-x: auto;
+            margin-top: 0.75rem;
+        }
+        table.console-results {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.82rem;
+        }
+        table.console-results th,
+        table.console-results td {
+            border: 1px solid #e2e4e8;
+            padding: 0.35rem 0.5rem;
+            text-align: left;
+            vertical-align: top;
+        }
+        table.console-results th {
+            background: #f0f2f5;
+        }
+        tr.regex-match td {
+            background: #f0fff4;
+        }
+        tr.regex-nomatch td {
+            background: #fff8f0;
+        }
+        .badge {
+            font-size: 0.75rem;
+            padding: 0.1rem 0.35rem;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+        .badge-yes {
+            background: #c8f5d0;
+            color: #0d4d1a;
+        }
+        .badge-no {
+            background: #ffe8cc;
+            color: #663c00;
+        }
+        .mono {
+            font-family: ui-monospace, monospace;
+            font-size: 0.8rem;
+            word-break: break-all;
+        }
+        .summary {
+            margin: 0.5rem 0;
+            font-size: 0.9rem;
+            color: #333;
+        }
+        .err {
+            color: #b00020;
+            margin: 0.5rem 0;
+        }
+    </style>
+</head>
+<body class="console-page">
+    <header>
+        <h1>Cloudinary console</h1>
+        <p class="sub">Search the Admin Search API using profiles from <code>config.local.json</code> + <code>.env</code> / <code>.env.passwords</code>. Opened in a separate tab from the <a href="./">catalog tool</a>.</p>
+    </header>
+
+    <section class="panel console-toolbar">
+        <h2>Request</h2>
+        <label>Profile <select id="profile"></select></label>
+        <label>Search expression
+            <textarea id="expression" class="expression-field" rows="2" spellcheck="false">public_id=*</textarea>
+        </label>
+        <label>Max results (1–500) <input type="number" id="maxResults" min="1" max="500" value="500" /></label>
+        <div class="regex-row">
+            <label style="flex: 1; min-width: 12rem">Test results with regex (on <code>public_id</code>)
+                <input type="text" id="regex" placeholder="e.g. ^prod_|_thumb$" autocomplete="off" />
+            </label>
+            <label class="inline"><input type="checkbox" id="regexIgnoreCase" /> Ignore case</label>
+        </div>
+        <button type="button" id="btnSearch">Run search</button>
+    </section>
+
+    <section class="panel">
+        <h2>Results</h2>
+        <p id="summary" class="summary"></p>
+        <p id="regexError" class="err hidden"></p>
+        <div id="resultsWrap"></div>
+    </section>
+
+    <pre id="log"></pre>
+
+    <script src="cloudinary-console.js"></script>
+</body>
+</html>

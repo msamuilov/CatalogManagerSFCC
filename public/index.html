@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Catalog WebDAV tool</title>
+    <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+    <header>
+        <h1>Catalog · WebDAV · Cloudinary</h1>
+        <p class="sub">Sync staging catalogs locally, search products, export XML / zips, upload via WebDAV, fetch Cloudinary assets (no OCAPI). <a href="cloudinary-console.html" target="_blank" rel="noopener">Cloudinary console</a> (new tab)</p>
+    </header>
+
+    <section class="panel">
+        <h2>Profiles</h2>
+        <div id="profiles"></div>
+        <div id="brandScopeRow" class="hidden">
+            <label>Brand (local catalog, search, export, download, Cloudinary) <select id="brand"></select></label>
+            <p id="brandHint" class="hint">
+                All tools use this brand: WebDAV download, index, search, XML export, full zip, and Cloudinary.
+                Local paths: <code>data/catalog/&lt;instance&gt;/&lt;brand&gt;/</code>, index <code>data/index/&lt;instance&gt;-&lt;brand&gt;.json</code> (instance = “Download from instance”).
+            </p>
+        </div>
+        <div id="instanceRows">
+            <label>Download from instance <select id="dlProfile"></select></label>
+        </div>
+        <div id="legacyProfileRows">
+            <label>Local catalog (search, export XML, full zip) <select id="catalogProfile"></select></label>
+            <p class="hint">Each profile uses <code>data/catalog/&lt;profileKey&gt;/</code> and <code>data/index/&lt;profileKey&gt;.json</code>.</p>
+        </div>
+        <button type="button" id="btnSync">Download catalog (WebDAV)</button>
+        <button type="button" id="btnIndex">Rebuild index only</button>
+        <button type="button" id="btnZipFull">Zip entire local catalog folder</button>
+        <p class="hint">Configure <code>config.local.json</code>, <code>.env</code>, and <code>.env.passwords</code> (see README).</p>
+    </section>
+
+    <section class="panel">
+        <h2>Search products</h2>
+        <input type="search" id="q" placeholder="Product ID or name…" />
+        <button type="button" id="btnSearch">Search</button>
+        <div id="results"></div>
+    </section>
+
+    <section class="panel">
+        <h2>Selection actions</h2>
+        <label>Target <code>catalog-id</code> for <strong>master</strong> catalog XML <input type="text" id="masterCatalogId" value="deckers-master" /></label>
+        <label>Target <code>catalog-id</code> for <strong>site</strong> catalog XML <input type="text" id="siteCatalogId" value="deckers-site" /></label>
+        <button type="button" id="btnExportXml">Export selected → catalog XML</button>
+        <label id="cldRow">Cloudinary cloud <select id="cldProfile"></select></label>
+        <button type="button" id="btnCloudinary">Download Cloudinary images (zip) for selected IDs</button>
+        <p class="hint hidden" id="cldZipPathHint">Image zips are saved under <code>exports/cloudinary/</code> (not the main Exports list). With <code>cloudinaryProfiles.testdeckers</code> set, an upload section appears once that folder contains at least one zip.</p>
+        <p class="hint hidden" id="cldHintBrand">Cloudinary uses the selected brand’s configured realm (see <code>cloudinaryProfileKey</code> in config).</p>
+        <p class="hint" id="cldHintLegacy">Cloudinary Search API: <code>filename=&lt;productId&gt;*</code> per ID.</p>
+    </section>
+
+    <section class="panel">
+        <h2>Upload to sandbox (WebDAV)</h2>
+        <label id="upProfileRow">Instance <select id="upProfile"></select></label>
+        <label id="upBrandRow" class="hidden">Brand <select id="upBrand"></select></label>
+        <label>Files from exports <select id="upFile" multiple size="8" class="select-multi"></select></label>
+        <p class="hint">Hold <kbd>Ctrl</kbd> / <kbd>Cmd</kbd> or <kbd>Shift</kbd> to select multiple. Pair exports (master + site): pick both and set remote path to a <strong>folder</strong> (e.g. <code>src/import/</code>).</p>
+        <label>Remote path (under that WebDAV root) <input type="text" id="upRemote" placeholder="src/import/" /></label>
+        <p class="hint">One file: full path including filename (e.g. <code>src/import/catalog-export-master-….xml</code>). Several files or a path ending in <code>/</code>: folder only; each file keeps its local name.</p>
+        <label id="sfccCiUploadRow" class="hidden"><input type="checkbox" id="useSfccCiUpload" /> Upload via <strong>sfcc-ci</strong> (OCAPI client credentials + Bearer WebDAV, same mechanism as <code>sfcc-ci data:upload</code>)</label>
+        <label id="sfccCiImportRow" class="hidden"><input type="checkbox" id="useSfccCiImport" /> After upload, run <strong>OCAPI job</strong> from config (<code>sfccCi.importJobId</code> — must match a job allowed for your API client)</label>
+        <p id="sfccCiHint" class="hint hidden">Configure <code>profile.sfccCi</code> and Account Manager API client + BM OCAPI / WebDAV client permissions (see sfcc-ci docs).</p>
+        <button type="button" id="btnUpload">Upload</button>
+        <button type="button" id="btnRefreshExports">Refresh export list</button>
+
+        <h3 class="subheading">Import into sandbox catalog</h3>
+        <ol class="steps">
+            <li>Confirm files uploaded above to the sandbox Impex folder.</li>
+            <li>Open <strong>Business Manager</strong> for that sandbox.</li>
+            <li>Go to <strong>Administration</strong> → <strong>Site Development</strong> → <strong>Import &amp; Export</strong> → <strong>Import</strong>.</li>
+            <li>Select the uploaded file(s), choose the correct import mode (e.g. <strong>Catalog</strong>), and run the import.</li>
+            <li>When you exported both master and site XML, import the <strong>master</strong> catalog file first, then the <strong>site</strong> catalog file.</li>
+        </ol>
+        <p id="bmLinkRow" class="hidden hint"><a id="bmImportLink" href="#" target="_blank" rel="noopener">Open Import &amp; Export in Business Manager</a> (set <code>businessManagerImportUrl</code> on this WebDAV profile in config)</p>
+    </section>
+
+    <section class="panel hidden" id="cldTestdeckersPanel">
+        <h2>Cloudinary zips → testdeckers</h2>
+        <button type="button" id="btnRefreshCloudinaryExports">Refresh Cloudinary zip list</button>
+        <p class="hint hidden" id="cldZipsEmptyHint">
+            No <code>.zip</code> files in <code>exports/cloudinary/</code> yet. Use <strong>Download Cloudinary images (zip)</strong> above, or copy zips into that folder and click refresh.
+        </p>
+        <div id="cldZipsWhenPresent" class="hidden">
+            <p class="hint">Select one or more zips. Each archive is unpacked locally and files are uploaded to testdeckers (folder below).</p>
+            <label>Zips <select id="cldZipFiles" multiple size="8" class="select-multi"></select></label>
+            <p class="hint">Hold <kbd>Ctrl</kbd> / <kbd>Cmd</kbd> or <kbd>Shift</kbd> for multiple.</p>
+            <ul id="cldZipLinks"></ul>
+            <label>Testdeckers folder <input type="text" id="cldMirrorFolder" placeholder="deckers-test-import" size="28" /></label>
+            <button type="button" id="btnCloudinaryMirror">Upload selected zips to testdeckers…</button>
+        </div>
+    </section>
+
+    <section class="panel">
+        <h2>Exports</h2>
+        <ul id="exportLinks"></ul>
+    </section>
+
+    <pre id="log"></pre>
+
+    <script src="app.js"></script>
+</body>
+</html>
